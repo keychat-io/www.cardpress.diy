@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { languages, articles } from "../data/content";
 export const GET: APIRoute = ({ site }) => {
+  // List content destinations. The root language selector is the HTML x-default.
   const paths = languages.flatMap((lang) => [
     `/${lang}/`,
     `/${lang}/learn/`,

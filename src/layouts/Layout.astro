@@ -1,41 +1,89 @@
 ---
 import "../styles/global.css";
-import { copy, references, type Language } from "../data/content";
+import {
+  copy,
+  downloads,
+  languages,
+  references,
+  type Language,
+} from "../data/content";
 interface Props {
   lang: Language;
   title: string;
   description: string;
   path?: string;
+  languageSelector?: boolean;
+  article?: boolean;
 }
-const { lang, title, description, path = "" } = Astro.props;
+const {
+  lang,
+  title,
+  description,
+  path = "",
+  languageSelector = false,
+  article = false,
+} = Astro.props;
 const t = copy[lang];
-const canonical = new URL(`/${lang}/${path}`, Astro.site);
+const home = new URL("/", Astro.site);
+const canonical = new URL(languageSelector ? "/" : `/${lang}/${path}`, home);
+const locale = lang === "zh" ? "zh-Hans" : "en";
+const alternateLocale = lang === "zh" ? "en_US" : "zh_CN";
+const pageTitle = path ? `${title} · CardPress` : `CardPress · ${title}`;
+const socialImage = new URL("/media/logo.png", home);
 const indexable =
   import.meta.env.PUBLIC_INDEXABLE === "true" &&
   Astro.site?.hostname !== "cardpress.invalid";
-const structuredData = {
-  "@context": "https://schema.org",
+const website = {
   "@type": "WebSite",
+  "@id": `${home.href}#website`,
   name: "CardPress",
-  url: new URL("/", Astro.site).href,
+  url: home.href,
   inLanguage: ["zh-Hans", "en"],
-  description: copy.en.intro,
 };
+const items = [
+  { name: t.home, item: new URL(`/${lang}/`, home).href },
+  { name: "Learn", item: new URL(`/${lang}/learn/`, home).href },
+  { name: title, item: canonical.href },
+];
+const entity = languageSelector
+  ? website
+  : article
+    ? {
+        "@type": "BreadcrumbList",
+        itemListElement: items.map((item, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          ...item,
+        })),
+      }
+    : !path
+      ? {
+          "@type": "SoftwareApplication",
+          "@id": `${home.href}#cardpress-app`,
+          name: "CardPress",
+          url: canonical.href,
+          description,
+          inLanguage: locale,
+          applicationCategory: "UtilitiesApplication",
+          operatingSystem: ["iOS", "Android"],
+          installUrl: [downloads.ios, downloads.android],
+        }
+      : null;
 ---
 
 <!doctype html>
-<html lang={lang === "zh" ? "zh-Hans" : "en"}>
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} · CardPress</title>
+    <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta
       name="robots"
       content={indexable ? "index,follow" : "noindex,nofollow"}
     />
     <link rel="canonical" href={canonical} />
-    {(["zh", "en"] as const).map((l) => (
+    {languages.map((l) => (
       <link
         rel="alternate"
         hreflang={l === "zh" ? "zh-Hans" : "en"}
@@ -45,25 +93,35 @@ const structuredData = {
     <link
       rel="alternate"
       hreflang="x-default"
-      href={new URL(`/en/${path}`, Astro.site)}
+      href={new URL(path ? `/en/${path}` : "/", home)}
     />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={`${title} · CardPress`} />
+    <meta property="og:type" content={article ? "article" : "website"} />
+    <meta property="og:site_name" content="CardPress" />
+    <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta
-      property="og:image"
-      content={new URL("/media/logo.png", Astro.site)}
-    />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="360" />
+    <meta property="og:image:height" content="360" />
     <meta property="og:image:alt" content="CardPress" />
     <meta property="og:locale" content={lang === "zh" ? "zh_CN" : "en_US"} />
+    {!languageSelector && (
+      <meta property="og:locale:alternate" content={alternateLocale} />
+    )}
+    <meta name="twitter:card" content="summary" />
     <meta name="theme-color" content="#0866ff" />
     <link rel="icon" href="/media/logo.png" />
     <link rel="describedby" href="/llms.txt" type="text/plain" />
-    <script
-      type="application/ld+json"
-      set:html={JSON.stringify(structuredData).replace(/</g, "\\u003c")}
-    />
+    {entity && (
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify({
+          "@context": "https://schema.org",
+          ...entity,
+        }).replace(/</g, "\\u003c")}
+      />
+    )}
   </head>
   <body>
     <a class="skip" href="#main">
@@ -124,14 +182,17 @@ const structuredData = {
         <span>{t.referencesLabel}</span>
         <ul>
           {references.map(([label, href]) => (
-            <li><a href={href}>{label}</a></li>
+            <li>
+              <a href={href}>{label}</a>
+            </li>
           ))}
         </ul>
       </nav>
     </footer>
     <script>
-      document.querySelectorAll<HTMLAnchorElement>("a[data-language]").forEach(
-        (link) => {
+      document
+        .querySelectorAll<HTMLAnchorElement>("a[data-language]")
+        .forEach((link) => {
           link.addEventListener("click", () => {
             const language = link.dataset.language;
             if (language !== "zh" && language !== "en") return;
@@ -141,8 +202,7 @@ const structuredData = {
               // The language link still works without persistent storage.
             }
           });
-        },
-      );
+        });
     </script>
   </body>
 </html>

@@ -20,10 +20,37 @@ const pages = (await walk(root)).filter(
     file.endsWith(".html") && !file.includes(`${path.sep}assets${path.sep}`),
 );
 assert.equal(pages.length, 11);
+const titles = new Set();
+const descriptions = new Set();
 for (const file of pages) {
   const html = await readFile(file, "utf8");
+  const route = `/${path.relative(root, file).replace(/index\.html$/, "")}`;
+  const title = html.match(/<title>([^<]+)<\/title>/)[1];
+  const description = html.match(
+    /<meta name="description" content="([^"]+)">/,
+  )[1];
+  assert(!titles.has(title), `Duplicate title: ${route}`);
+  assert(!descriptions.has(description), `Duplicate description: ${route}`);
+  titles.add(title);
+  descriptions.add(description);
   assert.match(html, /<meta name="robots" content="index,follow">/);
   assert(!html.includes("cardpress.invalid"));
+  assert(html.includes(`<link rel="canonical" href="${origin}${route}">`));
+  assert(html.includes(`<meta property="og:url" content="${origin}${route}">`));
+  const suffix = route.replace(/^\/(?:zh|en)\//, "/").slice(1);
+  for (const [language, alternate] of [
+    ["zh-Hans", `/zh/${suffix}`],
+    ["en", `/en/${suffix}`],
+    ["x-default", suffix ? `/en/${suffix}` : "/"],
+  ]) {
+    assert(
+      html.includes(
+        `<link rel="alternate" hreflang="${language}" href="${origin}${alternate}">`,
+      ),
+      `Wrong ${language} alternate: ${route}`,
+    );
+  }
+  assert.match(html, /<meta name="twitter:card" content="summary">/);
   for (const tag of html.matchAll(/<(?:link|meta)\b[^>]+>/g)) {
     if (!/rel="canonical"|hreflang=|property="og:(?:url|image)"/.test(tag[0]))
       continue;
@@ -32,11 +59,31 @@ for (const file of pages) {
       origin,
     );
   }
-  const schema = JSON.parse(
-    html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1],
+  const schemaTag = html.match(
+    /<script type="application\/ld\+json">(.*?)<\/script>/s,
   );
-  assert.equal(schema["@type"], "WebSite");
-  assert.equal(schema.url, `${origin}/`);
+  if (route === "/") {
+    const schema = JSON.parse(schemaTag[1]);
+    assert.equal(schema["@type"], "WebSite");
+    assert.equal(schema.url, `${origin}/`);
+  } else if (!suffix) {
+    const schema = JSON.parse(schemaTag[1]);
+    assert.equal(schema["@type"], "SoftwareApplication");
+    assert.deepEqual(schema.operatingSystem, ["iOS", "Android"]);
+    assert.equal(schema.url, origin + route);
+    assert.equal(schema.installUrl.length, 2);
+    for (const url of schema.installUrl) assert(html.includes(`href="${url}"`));
+  } else if (suffix !== "learn/") {
+    const schema = JSON.parse(schemaTag[1]);
+    const languageHome = route.split("/").slice(0, 2).join("/") + "/";
+    assert.equal(schema["@type"], "BreadcrumbList");
+    assert.deepEqual(
+      schema.itemListElement.map(({ item }) => item),
+      [origin + languageHome, origin + languageHome + "learn/", origin + route],
+    );
+  } else {
+    assert.equal(schemaTag, null);
+  }
   assert(html.includes('href="/assets/privacy.html"'));
   assert(html.includes('href="/assets/terms_conditions.html"'));
 }
@@ -50,6 +97,18 @@ const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(
   (match) => new URL(match[1]),
 );
 assert.equal(locations.length, 12);
+assert.deepEqual(
+  new Set(locations.map((url) => url.pathname)),
+  new Set([
+    ...pages
+      .filter((file) => file !== path.join(root, "index.html"))
+      .map(
+        (file) => `/${path.relative(root, file).replace(/index\.html$/, "")}`,
+      ),
+    "/assets/privacy.html",
+    "/assets/terms_conditions.html",
+  ]),
+);
 for (const url of locations) {
   assert.equal(url.origin, origin);
   await access(

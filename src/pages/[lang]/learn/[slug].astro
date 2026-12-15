@@ -25,11 +25,18 @@ const a = article[lang];
   title={a.title}
   description={a.description}
   path={`learn/${article.slug}/`}
+  article
 >
   <article class="reading">
-    <a class="text-link" href={`/${lang}/learn/`}>
-      ← {t.back}
-    </a>
+    <nav aria-label={lang === "zh" ? "页面路径" : "Breadcrumb"}>
+      <a class="text-link" href={`/${lang}/`}>
+        {t.home}
+      </a>
+      <span aria-hidden="true"> / </span>
+      <a class="text-link" href={`/${lang}/learn/`}>
+        Learn
+      </a>
+    </nav>
     <p class="eyebrow">
       Learn / 0{articles.findIndex((item) => item.slug === article.slug) + 1}
     </p>

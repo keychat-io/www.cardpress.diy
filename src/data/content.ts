@@ -1,3 +1,9 @@
+export const downloads = {
+  ios: "https://apps.apple.com/us/app/cardpress-diy/id6824757372",
+  android:
+    "https://play.google.com/store/apps/details?id=com.keychat.cardpress",
+};
+
 export const languages = ["zh", "en"] as const;
 export type Language = (typeof languages)[number];
 export const copy = {
@@ -6,6 +12,9 @@ export const copy = {
     skip: "跳到正文",
     tagline: "随身一张卡，开启更多可能",
     hero: "让一张卡，成为你的数字钥匙",
+    searchTitle: "Java Card 管理工具（iOS 与 Android）",
+    searchDescription:
+      "使用 CardPress 通过手机 NFC 读取和管理兼容的 Java Card，查找并安装 Applet，探索 Passkey 登录、二步验证与秘密存储。",
     heroLead: "让一张卡，",
     heroAccent: "成为你的数字钥匙",
     intro:
@@ -94,16 +103,8 @@ export const copy = {
         "Java Card · GlobalPlatform",
         "分别定义应用运行与卡片管理的规范。",
       ],
-      [
-        "卡片系统",
-        "JCOP",
-        "运行在芯片上，负责应用的安装、运行与隔离。",
-      ],
-      [
-        "安全芯片",
-        "SmartMX3",
-        "提供计算、存储与硬件保护，是卡片的基础。",
-      ],
+      ["卡片系统", "JCOP", "运行在芯片上，负责应用的安装、运行与隔离。"],
+      ["安全芯片", "SmartMX3", "提供计算、存储与硬件保护，是卡片的基础。"],
     ],
     cardModelsTitle: "我们关注的卡片型号",
     cardModelsIntro: "这两款卡均基于 NXP SmartMX3 安全芯片。",
@@ -148,13 +149,18 @@ export const copy = {
     read: "开始了解",
     home: "首页",
     rights: "© 2026 CardPress",
-    learn: "Learn · 从这里开始",
+    learn: "Java Card 入门与选卡指南",
+    learnDescription:
+      "了解 Java Card、NFC 和 Applet 的工作方式，如何选择兼容卡片，以及怎样开始使用 CardPress。",
   },
   en: {
     nav: ["Apps", "The app", "Learn", "Download"],
     skip: "Skip to content",
     tagline: "One card. Everyday possibilities.",
     hero: "Turn a card into your digital key.",
+    searchTitle: "Java Card Manager for iOS and Android",
+    searchDescription:
+      "Read and manage compatible Java Cards over NFC with CardPress. Find and install applets for passkeys, two-step verification and secret storage.",
     heroLead: "Turn a card into your ",
     heroAccent: "digital key.",
     intro:
@@ -303,7 +309,9 @@ export const copy = {
     read: "Explore",
     home: "Home",
     rights: "© 2026 CardPress",
-    learn: "Learn · Start here",
+    learn: "Java Card and NFC Beginner’s Guide",
+    learnDescription:
+      "Learn how Java Cards, NFC and applets work, how to choose a compatible card, and how to get started with CardPress.",
   },
 };
 export const references = [

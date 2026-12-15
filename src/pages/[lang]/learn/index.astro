@@ -13,7 +13,12 @@ const lang = Astro.params.lang as Language;
 const t = copy[lang];
 ---
 
-<Layout lang={lang} title={t.learn} description={t.learnIntro} path="learn/">
+<Layout
+  lang={lang}
+  title={t.learn}
+  description={t.learnDescription}
+  path="learn/"
+>
   <section class="wrap learn-page">
     <p class="eyebrow">Learn</p>
     <h1>{t.learnTitle}</h1>

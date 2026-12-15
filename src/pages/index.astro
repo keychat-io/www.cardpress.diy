@@ -4,8 +4,9 @@ import Layout from "../layouts/Layout.astro";
 
 <Layout
   lang="en"
-  title="One card. More possibilities."
-  description="Choose your language to explore CardPress."
+  title="Java Card Manager · Choose Your Language"
+  description="Explore CardPress, an NFC app for managing compatible Java Cards and installing applets. Choose English or Simplified Chinese."
+  languageSelector
 >
   <script is:inline>
     (() => {
@@ -19,9 +20,10 @@ import Layout from "../layouts/Layout.astro";
         const preferences = navigator.languages?.length
           ? navigator.languages
           : [navigator.language];
-        language = preferences
-          .map((value) => value.toLowerCase().split("-")[0])
-          .find((value) => value === "zh" || value === "en") || "en";
+        language =
+          preferences
+            .map((value) => value.toLowerCase().split("-")[0])
+            .find((value) => value === "zh" || value === "en") || "en";
       }
       location.replace(`/${language}/${location.search}${location.hash}`);
     })();

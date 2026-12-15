@@ -2,7 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import Gallery from "../../components/Gallery.astro";
 import Media from "../../components/Media.astro";
-import { languages, copy, type Language } from "../../data/content";
+import { languages, copy, downloads, type Language } from "../../data/content";
 export function getStaticPaths() {
   return languages.map((lang) => ({ params: { lang } }));
 }
@@ -10,7 +10,7 @@ const lang = Astro.params.lang as Language;
 const t = copy[lang];
 ---
 
-<Layout lang={lang} title={t.hero} description={t.intro}>
+<Layout lang={lang} title={t.searchTitle} description={t.searchDescription}>
   <section class="hero">
     <div class="hero-content wrap">
       <div class="hero-copy">
@@ -23,10 +23,10 @@ const t = copy[lang];
         </h1>
         <p class="lede">{t.intro}</p>
         <div class="actions">
-          <a class="button primary" href="#download">
+          <a class="button primary" href={downloads.ios}>
             {t.ios}
           </a>
-          <a class="button secondary" href="#download">
+          <a class="button secondary" href={downloads.android}>
             {t.android}
           </a>
         </div>
@@ -137,7 +137,9 @@ const t = copy[lang];
     <div class="bundled-applets">
       <h3>{t.bundledTitle}</h3>
       <ul class="bundled-list">
-        {t.bundledApplets.map((name) => <li>{name}</li>)}
+        {t.bundledApplets.map((name) => (
+          <li>{name}</li>
+        ))}
       </ul>
     </div>
   </section>
@@ -149,12 +151,12 @@ const t = copy[lang];
         <p>{t.downloadIntro}</p>
       </div>
       <div class="download-options">
-        <button class="button download-button" type="button" disabled>
+        <a class="button download-button" href={downloads.ios}>
           {t.ios}
-        </button>
-        <button class="button download-button" type="button" disabled>
+        </a>
+        <a class="button download-button" href={downloads.android}>
           {t.android}
-        </button>
+        </a>
       </div>
       <div class="faq">
         <h3>{t.faqTitle}</h3>

@@ -624,15 +624,18 @@ figcaption {
   justify-content: center;
   gap: 16px;
 }
-.download-button:disabled {
+.download-button {
   width: 240px;
   max-width: 100%;
   min-height: 64px;
   border: 1px solid #657084;
   background: #3e495f;
-  color: #c6cdd9;
-  cursor: not-allowed;
-  transform: none;
+  color: #fff;
+  cursor: pointer;
+}
+.download-button:hover {
+  background: #0866ff;
+  color: #fff;
 }
 .faq {
   max-width: 800px;

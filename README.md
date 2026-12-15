@@ -26,6 +26,11 @@ switches are remembered when local storage is available; without JavaScript,
 the root page offers manual links. Query strings and anchors survive selection.
 Run `npm run verify:language` against the preview to check this behavior.
 
+The root URL is the `x-default` for the localized homepages. Both localized
+homepages and the Learn pages declare their own canonical URLs. The sitemap
+lists the localized content and policy pages. The production publish script
+checks these relationships, page titles and descriptions, and structured data.
+
 Browser acceptance can be repeated
 with `node scripts/browser-check.mjs` (requires a locally installed Google Chrome).
 Set `PREVIEW_URL` to test a different running preview. Evidence images are written
@@ -35,14 +40,11 @@ paging, dialog keyboard/focus, FAQ disclosure and reduced motion.
 
 ## Content and media boundaries
 
-Product copy is centralized in `src/data/content.ts`. The iOS and Android download
-buttons are disabled until verified store links are available. Verify official
-channels before enabling them. Android remains a development preview;
-software implementation is distinct from physical-card qualification. The Android
-baseline is Android 8.0 with NFC / IsoDep; a Pixel 8 basic card read reached Save
-Card, while authenticated inventory and writes still require designated-card
-acceptance. This engineering qualification detail is kept here rather than in the
-landing page's download requirements.
+Product copy is centralized in `src/data/content.ts`, alongside the user-provided
+App Store and Google Play URLs. Both localized homepages link directly to the
+stores from the hero and download section. Store availability does not establish
+compatibility with every phone, card or applet; follow the current store listing
+and applet requirements.
 
 Real iPhone 17e screenshots and a user-supplied screen recording were captured on
 2026-11-13. The approved `cards-en.png`, `card-detail-en.png` and `applets-en.png`
@@ -75,7 +77,7 @@ poster, subtitle tracks and the three named screenshots are bundled. Candidate
 captures, technical reports and full card-ID settings are excluded. The coordinator
 reviewed the supplied final captures; website integration performed no phone or NFC
 operations. The separate AI card-example permission question below remains open.
-Download channels remain placeholders by user instruction.
+Store links were supplied by the user on December 15, 2026.
 
 Run `PREVIEW_URL=http://127.0.0.1:4322 node scripts/media-check.mjs` for focused
 Chrome checks of localized media, aspect ratios, autoplay, looping, captions

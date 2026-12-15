@@ -136,12 +136,12 @@ try {
           .evaluate((el) => getComputedStyle(el).animationName),
         "none",
       );
-      assert.equal(
-        await page
-          .locator('a[href*="apps.apple.com"], a[href*="play.google.com"]')
-          .count(),
-        0,
-      );
+      for (const url of [
+        "https://apps.apple.com/us/app/cardpress-diy/id6824757372",
+        "https://play.google.com/store/apps/details?id=com.keychat.cardpress",
+      ]) {
+        assert.equal(await page.locator(`a[href="${url}"]`).count(), 2);
+      }
       assert.equal(
         await page.locator('meta[name="robots"]').getAttribute("content"),
         expectedRobots,

@@ -80,12 +80,12 @@ assert.equal(
   "auto",
 );
 assert.equal(await page.locator("video[autoplay]").count(), 0);
-assert.equal(
-  await page
-    .locator('a[href*="apps.apple.com"],a[href*="play.google.com"]')
-    .count(),
-  0,
-);
+for (const url of [
+  "https://apps.apple.com/us/app/cardpress-diy/id6824757372",
+  "https://play.google.com/store/apps/details?id=com.keychat.cardpress",
+]) {
+  assert.equal(await page.locator(`a[href="${url}"]`).count(), 2);
+}
 assert.deepEqual(errors, []);
 await browser.close();
 console.log(
